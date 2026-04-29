@@ -5,16 +5,17 @@
 
 using namespace std;
 
-void OrderBook::processOrder(Order order) {
 
-    order.timestamp = currentTime++;
+void OrderBook::processOrder(const Order& order) {
+    Order workingOrder = order;
+    workingOrder.timestamp = currentTime++;
 
     // BUY ORDER
-    if (order.side == "BUY") {
+    if (workingOrder.side == "BUY") {
 
-        while (!asks.empty() &&
-               order.quantity > 0 &&
-               (order.price == 0 || asks.begin()->first <= order.price)) {
+         while (!asks.empty() &&
+             workingOrder.quantity > 0 &&
+             (workingOrder.price == 0 || asks.begin()->first <= workingOrder.price)) {
 
             auto bestAsk = asks.begin();
 
@@ -23,21 +24,21 @@ void OrderBook::processOrder(Order order) {
             Order& resting = queue.front();
 
             // Self trade prevention
-            if (order.id == resting.id) {
+            if (workingOrder.id == resting.id) {
                 break;
             }
 
-            int tradeQty = min(order.quantity, resting.quantity);
+            int tradeQty = min(workingOrder.quantity, resting.quantity);
 
             cout << fixed << setprecision(2);
 
-            cout << "TRADE "
-                 << order.id << " "
-                 << resting.id << " "
-                 << resting.price << " "
-                 << tradeQty << endl;
+              cout << "TRADE "
+                  << workingOrder.id << " "
+                  << resting.id << " "
+                  << resting.price << " "
+                  << tradeQty << endl;
 
-            order.quantity -= tradeQty;
+            workingOrder.quantity -= tradeQty;
             resting.quantity -= tradeQty;
 
             if (resting.quantity == 0) {
@@ -50,17 +51,17 @@ void OrderBook::processOrder(Order order) {
         }
 
         // Rest remaining LIMIT order
-        if (order.quantity > 0 && order.price != 0) {
-            bids[order.price].push_back(order);
+        if (workingOrder.quantity > 0 && workingOrder.price != 0) {
+            bids[workingOrder.price].push_back(workingOrder);
         }
     }
 
     // SELL ORDER
-    else if (order.side == "SELL") {
+    else if (workingOrder.side == "SELL") {
 
-        while (!bids.empty() &&
-               order.quantity > 0 &&
-               (order.price == 0 || bids.begin()->first >= order.price)) {
+         while (!bids.empty() &&
+             workingOrder.quantity > 0 &&
+             (workingOrder.price == 0 || bids.begin()->first >= workingOrder.price)) {
 
             auto bestBid = bids.begin();
 
@@ -69,21 +70,21 @@ void OrderBook::processOrder(Order order) {
             Order& resting = queue.front();
 
             // Self trade prevention
-            if (order.id == resting.id) {
+            if (workingOrder.id == resting.id) {
                 break;
             }
 
-            int tradeQty = min(order.quantity, resting.quantity);
+            int tradeQty = min(workingOrder.quantity, resting.quantity);
 
             cout << fixed << setprecision(2);
 
-            cout << "TRADE "
-                 << resting.id << " "
-                 << order.id << " "
-                 << resting.price << " "
-                 << tradeQty << endl;
+              cout << "TRADE "
+                  << resting.id << " "
+                  << workingOrder.id << " "
+                  << resting.price << " "
+                  << tradeQty << endl;
 
-            order.quantity -= tradeQty;
+            workingOrder.quantity -= tradeQty;
             resting.quantity -= tradeQty;
 
             if (resting.quantity == 0) {
@@ -96,8 +97,8 @@ void OrderBook::processOrder(Order order) {
         }
 
         // Rest remaining LIMIT order
-        if (order.quantity > 0 && order.price != 0) {
-            asks[order.price].push_back(order);
+        if (workingOrder.quantity > 0 && workingOrder.price != 0) {
+            asks[workingOrder.price].push_back(workingOrder);
         }
     }
 }
